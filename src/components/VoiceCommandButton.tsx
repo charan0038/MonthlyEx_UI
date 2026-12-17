@@ -249,8 +249,8 @@ export const VoiceCommandButton: React.FC<VoiceCommandButtonProps> = ({
           status === 'listening'
             ? 'Tap to stop & send command'
             : status === 'processing'
-            ? 'Executing via Gemini MCP...'
-            : 'Voice Control (Gemini + MCP) — Right-click to change Gemini API key'
+            ? 'Executing MCP command...'
+            : 'Voice Control (MCP)'
         }
         aria-label="Voice Control via Gemini MCP"
       >

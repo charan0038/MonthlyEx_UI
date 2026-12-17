@@ -18,11 +18,16 @@ export class GeminiKeyRequiredError extends Error {
 
 export const voiceStorage = {
   getGeminiKey(): string {
-    return localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+    const val = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+    if (val && !val.startsWith('AIza')) {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      return '';
+    }
+    return val;
   },
   setGeminiKey(key: string) {
     const trimmed = key.trim();
-    if (trimmed) {
+    if (trimmed && trimmed.startsWith('AIza')) {
       localStorage.setItem(GEMINI_KEY_STORAGE, trimmed);
     } else {
       localStorage.removeItem(GEMINI_KEY_STORAGE);
