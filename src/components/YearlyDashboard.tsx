@@ -61,6 +61,9 @@ export const YearlyDashboard: React.FC<YearlyDashboardProps> = ({
   const [summary, setSummary] = useState<YearlySummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [chartTab, setChartTab] = useState<'flow' | 'category'>('flow');
+  const [showIncome, setShowIncome] = useState<boolean>(true);
+  const [showExpense, setShowExpense] = useState<boolean>(true);
+  const [showSavings, setShowSavings] = useState<boolean>(true);
 
   const isDark = theme === 'dark';
   const gridColor = isDark ? 'rgba(36, 47, 70, 0.6)' : 'rgba(226, 232, 240, 0.8)';
@@ -86,30 +89,45 @@ export const YearlyDashboard: React.FC<YearlyDashboardProps> = ({
   const handleNextYear = () => setSelectedYear((y) => y + 1);
   const handleCurrentYear = () => setSelectedYear(new Date().getFullYear());
 
-  // 12-Month Flow Chart Data (Income vs Expense)
+  // 12-Month Flow Chart Data (Income vs Expense vs Savings)
   const monthlyItems = summary?.monthlyBreakdown || [];
   const monthLabels = monthlyItems.map((m) => m.monthName);
   const incomeData = monthlyItems.map((m) => m.totalIncome);
   const expenseData = monthlyItems.map((m) => m.totalExpense);
+  const savingsData = monthlyItems.map((m) => Math.max(0, m.netBalance));
+
+  const datasets = [];
+  if (showIncome) {
+    datasets.push({
+      label: 'Income',
+      data: incomeData,
+      backgroundColor: '#10b981',
+      borderRadius: 6,
+      borderSkipped: false,
+    });
+  }
+  if (showExpense) {
+    datasets.push({
+      label: 'Expense',
+      data: expenseData,
+      backgroundColor: '#f43f5e',
+      borderRadius: 6,
+      borderSkipped: false,
+    });
+  }
+  if (showSavings) {
+    datasets.push({
+      label: 'Savings',
+      data: savingsData,
+      backgroundColor: '#38bdf8',
+      borderRadius: 6,
+      borderSkipped: false,
+    });
+  }
 
   const barChartData = {
     labels: monthLabels,
-    datasets: [
-      {
-        label: 'Income',
-        data: incomeData,
-        backgroundColor: '#10b981',
-        borderRadius: 6,
-        borderSkipped: false,
-      },
-      {
-        label: 'Expense',
-        data: expenseData,
-        backgroundColor: '#f43f5e',
-        borderRadius: 6,
-        borderSkipped: false,
-      },
-    ],
+    datasets,
   };
 
   const barChartOptions = {
@@ -579,6 +597,109 @@ export const YearlyDashboard: React.FC<YearlyDashboardProps> = ({
             </button>
           </div>
         </div>
+
+        {chartTab === 'flow' && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-start',
+              gap: '8px',
+              flexWrap: 'wrap',
+              padding: '2px 0',
+            }}
+          >
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+              Include in Chart:
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowIncome((v) => !v)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 12px',
+                borderRadius: '999px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                border: showIncome ? '1px solid #10b981' : '1px solid var(--border-color)',
+                backgroundColor: showIncome ? 'rgba(16,185,129,0.16)' : 'transparent',
+                color: showIncome ? '#10b981' : 'var(--text-muted)',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: '#10b981',
+                }}
+              />
+              Income
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowExpense((v) => !v)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 12px',
+                borderRadius: '999px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                border: showExpense ? '1px solid #f43f5e' : '1px solid var(--border-color)',
+                backgroundColor: showExpense ? 'rgba(244,63,94,0.16)' : 'transparent',
+                color: showExpense ? '#f43f5e' : 'var(--text-muted)',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: '#f43f5e',
+                }}
+              />
+              Expense
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSavings((v) => !v)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 12px',
+                borderRadius: '999px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                border: showSavings ? '1px solid #38bdf8' : '1px solid var(--border-color)',
+                backgroundColor: showSavings ? 'rgba(56,189,248,0.16)' : 'transparent',
+                color: showSavings ? '#38bdf8' : 'var(--text-muted)',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: '#38bdf8',
+                }}
+              />
+              Savings
+            </button>
+          </div>
+        )}
 
         <div className="yearly-chart-container" style={{ position: 'relative' }}>
           {chartTab === 'flow' ? (

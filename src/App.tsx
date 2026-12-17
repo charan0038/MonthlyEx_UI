@@ -42,6 +42,7 @@ import { ProfileModal } from './components/ProfileModal';
 import { ConfirmModal } from './components/ConfirmModal';
 import { CalculatorModal } from './components/CalculatorModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { VoiceCommandButton } from './components/VoiceCommandButton';
 import { ToastContainer } from './components/Toast';
 import type { ToastMessage } from './components/Toast';
 import { showWhatsNewAlert } from './utils/sweetUpdateAlert';
@@ -1193,6 +1194,19 @@ export function App() {
         isLoading={confirmModal.isLoading}
         onConfirm={confirmModal.onConfirm}
         onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+      />
+
+      {/* Voice Command Button (Gemini + MCP) */}
+      <VoiceCommandButton
+        currentMonthYear={monthYearKey}
+        theme={theme}
+        onNotify={addToast}
+        onDataChanged={async (categoriesChanged) => {
+          if (categoriesChanged) {
+            await refreshCategories();
+          }
+          await refreshData(true);
+        }}
       />
 
       {/* Toast Notifications */}

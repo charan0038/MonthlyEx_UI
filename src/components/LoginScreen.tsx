@@ -12,10 +12,15 @@ import {
   CheckCircle2,
   Sun,
   Moon,
+  ArrowUpRight,
+  PiggyBank,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import DodgeField from './DodgeField';
 import { api, RateLimitError } from '../services/api';
 import type { User } from '../types';
+import './LoginScreen.css';
 
 interface LoginScreenProps {
   onSuccess: (user: User, message: string) => void;
@@ -206,70 +211,151 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </button>
       </header>
 
-      {/* Main Login Card Container */}
+      {/* Main Dual-Panel Container */}
       <main className="login-content-container">
-        <div className="login-card">
-          <div className="login-card-header">
-            <div className="login-hero-logo-wrap">
-              <img src="/logo.png" alt="Vessel Monthly Expense Tracker" className="login-hero-logo" />
+        <div className="login-split-layout">
+          {/* Left: Animated 3D Showcase Panel (Desktop) */}
+          <section className="login-showcase-panel">
+            <div className="showcase-badge">
+              <Sparkles size={14} className="sparkle-icon" />
+              <span>Smart Financial Intelligence</span>
             </div>
-            <h1 className="login-title">
-              {mode === 'login'
-                ? 'Welcome Back'
-                : mode === 'register'
-                ? 'Create Account'
-                : 'Reset Password'}
-            </h1>
-            <p className="login-subtitle">
-              {mode === 'login'
-                ? 'Sign in with your 10-digit mobile number'
-                : mode === 'register'
-                ? 'Start tracking monthly expenses in seconds'
-                : 'Set a new password for your registered mobile number'}
-            </p>
-          </div>
 
-          {/* Mode Switcher Tabs (or Back to Sign In when resetting) */}
-          {mode !== 'forgot' ? (
-            <div className="login-tabs">
-              <button
-                type="button"
-                className={`login-tab-btn ${mode === 'login' ? 'active' : ''}`}
-                onClick={() => {
-                  setMode('login');
-                  setError(null);
-                  setSuccessMessage(null);
-                }}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                className={`login-tab-btn ${mode === 'register' ? 'active' : ''}`}
-                onClick={() => {
-                  setMode('register');
-                  setError(null);
-                  setSuccessMessage(null);
-                }}
-              >
-                New Account
-              </button>
+            <h2 className="showcase-headline">
+              Master Your Money, <br />
+              <span className="showcase-gradient-text">Grow Your Savings</span>
+            </h2>
+
+            <p className="showcase-subtext">
+              Track daily expenses in real time, automate piggy-bank savings, and gain complete clarity over your monthly cash flow.
+            </p>
+
+            {/* 3D Visual Stage with dynamic floating elements */}
+            <div className="showcase-stage">
+              <div className="showcase-glow-backdrop" />
+
+              <div className="showcase-image-frame">
+                <img
+                  src="/login-hero.png"
+                  alt="Vessel Financial Intelligence"
+                  className="showcase-3d-img"
+                />
+              </div>
+
+              {/* Floating Stat Card 1: Monthly Income */}
+              <div className="floating-stat-card card-salary">
+                <div className="stat-icon-wrap icon-green">
+                  <ArrowUpRight size={18} />
+                </div>
+                <div className="stat-text-wrap">
+                  <span className="stat-label">Monthly Income</span>
+                  <span className="stat-value text-green">+₹29,974 Inflow</span>
+                </div>
+              </div>
+
+              {/* Floating Stat Card 2: PiggyBank Savings */}
+              <div className="floating-stat-card card-savings">
+                <div className="stat-icon-wrap icon-cyan">
+                  <PiggyBank size={18} />
+                </div>
+                <div className="stat-text-wrap">
+                  <span className="stat-label">PiggyBank Savings</span>
+                  <span className="stat-value text-cyan">₹1,644 Saved</span>
+                </div>
+              </div>
+
+              {/* Floating Stat Card 3: Budget Control */}
+              <div className="floating-stat-card card-budget">
+                <div className="stat-icon-wrap icon-purple">
+                  <ShieldCheck size={18} />
+                </div>
+                <div className="stat-text-wrap">
+                  <span className="stat-label">Budget Discipline</span>
+                  <span className="stat-value text-purple">95% Controlled</span>
+                </div>
+              </div>
+
+              {/* Floating ambient decorative currency tokens */}
+              <div className="floating-token token-rupee-1">₹</div>
+              <div className="floating-token token-rupee-2">₹</div>
             </div>
-          ) : (
-            <div style={{ marginBottom: '20px' }}>
-              <button
-                type="button"
-                className="back-to-login-btn"
-                onClick={() => {
-                  setMode('login');
-                  setError(null);
-                  setSuccessMessage(null);
-                }}
-              >
-                <ArrowLeft size={16} /> Back to Sign In
-              </button>
+
+            {/* Bottom feature highlights */}
+            <div className="showcase-features-row">
+              <div className="showcase-feature-item">
+                <div className="feature-dot dot-emerald" />
+                <span>Real-Time Tracking</span>
+              </div>
+              <div className="showcase-feature-item">
+                <div className="feature-dot dot-sky" />
+                <span>PiggyBank Savings</span>
+              </div>
+              <div className="showcase-feature-item">
+                <div className="feature-dot dot-violet" />
+                <span>Smart Insights</span>
+              </div>
             </div>
-          )}
+          </section>
+
+          {/* Right: Authentication Card */}
+          <div className="login-form-column">
+            <div className="login-card">
+              {/* Mobile Animated Hero Badge */}
+              <div className="mobile-hero-badge">
+                <img
+                  src="/login-hero.png"
+                  alt="Vessel"
+                  className="mobile-hero-thumb"
+                />
+                <div className="mobile-hero-info">
+                  <span className="mobile-hero-title">Vessel Finance</span>
+                  <span className="mobile-hero-sub">Smart Expense &amp; PiggyBank Tracker</span>
+                </div>
+              </div>
+
+              <div className="login-card-header">
+                <div className="login-card-brand-header">
+                  <div className="login-card-badge-icon">
+                    <img src="/logo-icon.png" alt="Vessel" className="login-card-logo-img" />
+                  </div>
+                  <div className="login-card-badge-meta">
+                    <span className="login-card-title-text">VESSEL</span>
+                    <span className="login-card-subtitle-text">FINANCE MANAGEMENT</span>
+                  </div>
+                </div>
+
+                <div className="login-card-status-pill">
+                  <div className="card-status-dot-wrap">
+                    <span className="card-status-dot" />
+                    <span className="card-status-text">
+                      {mode === 'login' ? 'SYSTEM ONLINE' : mode === 'register' ? 'NEW REGISTRATION' : 'SECURITY RESET'}
+                    </span>
+                  </div>
+                  <div className="card-status-bars">
+                    <span className="status-bar-line" />
+                    <span className="status-bar-line" />
+                    <span className="status-bar-line" />
+                    <span className="status-bar-line" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Back to Sign In button when in forgot/reset password mode */}
+              {mode === 'forgot' && (
+                <div style={{ marginBottom: '14px' }}>
+                  <button
+                    type="button"
+                    className="back-to-login-btn"
+                    onClick={() => {
+                      setMode('login');
+                      setError(null);
+                      setSuccessMessage(null);
+                    }}
+                  >
+                    <ArrowLeft size={16} /> Back to Sign In
+                  </button>
+                </div>
+              )}
 
           {/* Rate Limit Alert */}
           {rateLimitSeconds > 0 && (
@@ -462,9 +548,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             ) : (
               <DodgeField
                 patience={3}
-                fieldHeight={76}
-                reach={65}
-                radius={140}
+                fieldHeight={46}
+                reach={45}
+                radius={110}
                 falloff={2}
                 fleeDuration={130}
                 returnDuration={620}
@@ -480,7 +566,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     className="login-submit-btn"
                     disabled={isLoading || rateLimitSeconds > 0}
                     style={{
-                      width: mode === 'login' ? '280px' : '100%',
+                      width: '100%',
                       maxWidth: '100%',
                       margin: '0 auto',
                     }}
@@ -528,7 +614,61 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <span>⚡ Cloud server is waking up from idle... Please hold on a few seconds!</span>
               </p>
             )}
+            {/* Bottom Switcher: Create New Account Anchor Tag */}
+            <div className="login-footer-links">
+              {mode === 'login' ? (
+                <p className="login-switch-text">
+                  Don't have an account?{' '}
+                  <a
+                    href="#register"
+                    className="login-anchor-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMode('register');
+                      setError(null);
+                      setSuccessMessage(null);
+                    }}
+                  >
+                    Create New Account
+                  </a>
+                </p>
+              ) : mode === 'register' ? (
+                <p className="login-switch-text">
+                  Already have an account?{' '}
+                  <a
+                    href="#login"
+                    className="login-anchor-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMode('login');
+                      setError(null);
+                      setSuccessMessage(null);
+                    }}
+                  >
+                    Sign In
+                  </a>
+                </p>
+              ) : (
+                <p className="login-switch-text">
+                  Remember your password?{' '}
+                  <a
+                    href="#login"
+                    className="login-anchor-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMode('login');
+                      setError(null);
+                      setSuccessMessage(null);
+                    }}
+                  >
+                    Back to Sign In
+                  </a>
+                </p>
+              )}
+            </div>
           </form>
+            </div>
+          </div>
         </div>
       </main>
     </div>

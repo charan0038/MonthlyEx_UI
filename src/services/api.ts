@@ -24,8 +24,7 @@ import type {
 import {
   computeMonthlySummary,
   isAutoBudgetTransaction,
-  isMonthBudgetExplicit,
-  isTransferTransaction,
+  isRolloverTransferOutTransaction,
 } from '../utils/budgetHelper';
 import {
   computeWeeklySummary,
@@ -465,83 +464,56 @@ export const api = {
     if (!res.ok) throw new Error('Failed to fetch yearly summary');
     const data: YearlySummary = await res.json();
 
-    // Verify and clean up any ghost budget transactions for months where user NEVER clicked "Set Budget"
     try {
       const yearTxs = await this.getTransactions({ monthYear: String(year) });
-      const ghostTxs = yearTxs.filter((t) => isAutoBudgetTransaction(t));
 
-      if (ghostTxs.length > 0) {
-        const monthMap = new Map<string, Transaction[]>();
-        for (const t of ghostTxs) {
-          const mKey = t.date ? t.date.substring(0, 7) : '';
-          if (mKey) {
-            if (!monthMap.has(mKey)) monthMap.set(mKey, []);
-            monthMap.get(mKey)!.push(t);
-          }
+      // Filter out rollover transfer-out and cash checkout so they never count as personal expenses
+      const cleanTxs = yearTxs.filter((t) => {
+        if (isRolloverTransferOutTransaction(t)) return false;
+        if (
+          t.type?.toLowerCase() === 'expense' &&
+          t.note &&
+          (t.note.toLowerCase().includes('cash checkout') || t.note.toLowerCase().includes('checkout'))
+        ) {
+          return false;
         }
+        return true;
+      });
 
-        for (const [mKey, txList] of monthMap.entries()) {
-          const bgt = await this.getBudget(mKey).catch(() => null);
-          const isExplicit = isMonthBudgetExplicit(mKey, bgt);
-
-          if (!isExplicit) {
-            // Delete ghost transactions from backend permanently
-            for (const t of txList) {
-              await this.deleteTransaction(t.id).catch(() => {});
-            }
-
-            // Adjust monthly breakdown in the yearly summary data so chart is clean
-            const mNum = parseInt(mKey.split('-')[1], 10);
-            const mb = data.monthlyBreakdown?.find((m) => m.month === mNum);
-            if (mb) {
-              const ghostSum = txList.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-              mb.totalIncome = Math.max(0, mb.totalIncome - ghostSum);
-              mb.netBalance = mb.totalIncome - mb.totalExpense;
-            }
-          }
-        }
-
-        // Recalculate annual totalIncome, netSavings, and savingsRate
-        if (data.monthlyBreakdown) {
-          data.totalIncome = data.monthlyBreakdown.reduce((acc, curr) => acc + curr.totalIncome, 0);
-          data.netSavings = data.totalIncome - data.totalExpense;
-          data.savingsRate = data.totalIncome > 0 ? (data.netSavings / data.totalIncome) * 100 : 0;
-        }
-      }
-
-      // Clean and exclude ALL transfer transactions (Opening balance transfers, rollover transfers, etc.)
-      // from Annual Income, Expenses, and Net Savings so transfers never falsely inflate savings!
-      const transferTxs = yearTxs.filter((t) => isTransferTransaction(t));
-      if (transferTxs.length > 0 && data.monthlyBreakdown) {
-        for (const t of transferTxs) {
-          const mKey = t.date ? t.date.substring(0, 7) : '';
-          const mNum = mKey ? parseInt(mKey.split('-')[1], 10) : 0;
-          const mb = data.monthlyBreakdown.find((m) => m.month === mNum);
-          if (mb) {
-            const amt = Number(t.amount) || 0;
-            if (t.type?.toLowerCase() === 'income') {
-              mb.totalIncome = Math.max(0, mb.totalIncome - amt);
-            } else if (t.type?.toLowerCase() === 'expense') {
-              mb.totalExpense = Math.max(0, mb.totalExpense - amt);
-            }
-            mb.netBalance = mb.totalIncome - mb.totalExpense;
-          }
-        }
-      }
-
-      // Authoritatively recalculate annual metrics purely from real earnings and spending
+      // Synchronize monthly breakdown with actual user transactions to ensure exact match with monthly view
       if (data.monthlyBreakdown) {
-        data.totalIncome = data.monthlyBreakdown.reduce((acc, curr) => acc + curr.totalIncome, 0);
-        data.totalExpense = data.monthlyBreakdown.reduce((acc, curr) => acc + curr.totalExpense, 0);
+        for (const mb of data.monthlyBreakdown) {
+          const mKey = `${year}-${String(mb.month).padStart(2, '0')}`;
+          const mTxs = cleanTxs.filter((t) => t.date && t.date.startsWith(mKey));
+
+          const mIncome = mTxs
+            .filter((t) => t.type?.toLowerCase() === 'income')
+            .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+          const mExpense = mTxs
+            .filter((t) => t.type?.toLowerCase() === 'expense')
+            .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+          mb.totalIncome = mIncome;
+          mb.totalExpense = mExpense;
+          mb.netBalance = mIncome - mExpense;
+        }
+
+        data.totalIncome = data.monthlyBreakdown.reduce((sum, m) => sum + m.totalIncome, 0);
+        data.totalExpense = data.monthlyBreakdown.reduce((sum, m) => sum + m.totalExpense, 0);
         data.netSavings = data.totalIncome - data.totalExpense;
-        data.savingsRate = data.totalIncome > 0
-          ? Math.round(((data.netSavings / data.totalIncome) * 100) * 10) / 10
-          : 0;
-        data.averageMonthlyIncome = Math.round(data.totalIncome / 12);
-        data.averageMonthlyExpense = Math.round(data.totalExpense / 12);
+        data.savingsRate =
+          data.totalIncome > 0
+            ? Math.round(((data.netSavings / data.totalIncome) * 100) * 10) / 10
+            : 0;
+
+        const activeMonths =
+          data.monthlyBreakdown.filter((m) => m.totalIncome > 0 || m.totalExpense > 0).length || 1;
+        data.averageMonthlyIncome = Math.round(data.totalIncome / activeMonths);
+        data.averageMonthlyExpense = Math.round(data.totalExpense / activeMonths);
       }
     } catch (e) {
-      console.warn('Error checking yearly ghost transactions:', e);
+      console.warn('Error synchronizing yearly summary with transactions:', e);
     }
 
     return data;
