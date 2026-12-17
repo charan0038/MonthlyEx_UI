@@ -68,11 +68,19 @@ export const VoiceCommandButton: React.FC<VoiceCommandButtonProps> = ({
     };
   }, []);
 
-  const promptForGeminiKey = useCallback(async (): Promise<string | null> => {
+  const promptForGeminiKey = useCallback(async (errorNotice?: string): Promise<string | null> => {
     const isDark = theme === 'dark';
+    const safeError = errorNotice
+      ? errorNotice.replace(/[&<>"']/g, (ch) =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] || ch)
+        )
+      : '';
+    const noteHtml = safeError
+      ? `<p style="font-size:12px;color:#f87171;margin:0 0 8px;">${safeError}</p>`
+      : '';
     const result = await Swal.fire({
       title: 'Connect Gemini API Key',
-      html: `<p style="font-size:13px;opacity:0.85;margin:0 0 10px;">Enter your Gemini API key once so the Voice Button can run MCP commands via Gemini.</p>`,
+      html: `${noteHtml}<p style="font-size:13px;opacity:0.85;margin:0 0 10px;">Enter your Google AI Studio Gemini API key (starts with <code>AIza...</code>) so the Voice Button can run MCP commands via Gemini.</p>`,
       input: 'password',
       inputValue: voiceStorage.getGeminiKey(),
       inputPlaceholder: 'AIza...',
@@ -116,7 +124,7 @@ export const VoiceCommandButton: React.FC<VoiceCommandButtonProps> = ({
         }
       } catch (err: any) {
         if (err instanceof GeminiKeyRequiredError) {
-          const enteredKey = await promptForGeminiKey();
+          const enteredKey = await promptForGeminiKey(err.message);
           if (enteredKey) {
             try {
               const retryRes = await sendVoiceCommand(cleaned, currentMonthYear);
