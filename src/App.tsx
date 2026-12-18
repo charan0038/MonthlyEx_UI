@@ -24,6 +24,7 @@ import {
 import { CalendarDays, BarChart3, CalendarRange, Landmark } from 'lucide-react';
 
 import { Navbar } from './components/Navbar';
+import { Sidebar } from './components/Sidebar';
 import { BudgetCard } from './components/BudgetCard';
 import { SummaryCards } from './components/SummaryCards';
 import { InsightsCard } from './components/InsightsCard';
@@ -43,11 +44,13 @@ import { ConfirmModal } from './components/ConfirmModal';
 import { CalculatorModal } from './components/CalculatorModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { VoiceCommandButton } from './components/VoiceCommandButton';
+import { VesselSeaLoader } from './components/VesselSeaLoader';
 import { ToastContainer } from './components/Toast';
 import type { ToastMessage } from './components/Toast';
 import { showWhatsNewAlert } from './utils/sweetUpdateAlert';
 
 import './App.css';
+import './styles/executiveTheme.css';
 
 export function App() {
   const [currentYear, setCurrentYear] = useState<number>(() => new Date().getFullYear());
@@ -117,6 +120,16 @@ export function App() {
   // Server cold-start and connection status
   const [isServerWakingUp, setIsServerWakingUp] = useState<boolean>(false);
   const [isOfflineOrWaking, setIsOfflineOrWaking] = useState<boolean>(false);
+  const [isInitialSplash, setIsInitialSplash] = useState<boolean>(true);
+  const [isMonthlyLoading, setIsMonthlyLoading] = useState<boolean>(false);
+
+  // Brief branded Vessel sailing splash on application launch
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsInitialSplash(false);
+    }, 1150);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Warm up the backend & Neon DB as soon as App loads + start periodic keep-alive
   useEffect(() => {
@@ -309,6 +322,9 @@ export function App() {
     }
 
     // If request takes longer than 2.5s (free tier cold start), show status banner
+    if (!isSilent) {
+      setIsMonthlyLoading(true);
+    }
     const wakeTimer = setTimeout(() => {
       setIsServerWakingUp(true);
     }, 2500);
@@ -383,6 +399,7 @@ export function App() {
     } finally {
       clearTimeout(wakeTimer);
       setIsServerWakingUp(false);
+      setIsMonthlyLoading(false);
     }
   }, [monthYearKey, user, rawTransactions.length]);
 
@@ -830,6 +847,13 @@ export function App() {
   if (!user) {
     return (
       <div className="login-screen-root">
+        {isInitialSplash && (
+          <VesselSeaLoader
+            variant="fullscreen"
+            theme={theme}
+            message="Setting sail with your finances..."
+          />
+        )}
         <LoginScreen
           onSuccess={handleAuthSuccess}
           theme={theme}
@@ -841,33 +865,60 @@ export function App() {
   }
 
   return (
-    <div className="app-container">
-      {/* Navigation Header */}
-      <Navbar
+    <div className="app-shell">
+      {isInitialSplash && (
+        <VesselSeaLoader
+          variant="fullscreen"
+          theme={theme}
+          message="Setting sail with your finances..."
+        />
+      )}
+      <Sidebar
         currentYear={currentYear}
         currentMonth={currentMonth}
-        theme={theme}
-        user={user}
         activeDashboard={activeDashboard}
+        user={user}
         isOfflineOrWaking={isOfflineOrWaking || isServerWakingUp}
-        onReconnect={() => refreshData()}
-        onPrevMonth={handlePrevMonth}
-        onNextMonth={handleNextMonth}
-        onJumpToday={handleJumpToday}
-        onSelectMonthYear={(y, m) => {
-          setCurrentYear(y);
-          setCurrentMonth(m);
-        }}
-        onToggleTheme={toggleTheme}
-        onExportPdf={handleExportPdf}
+        onChangeDashboard={setActiveDashboard}
         onOpenCategories={() => handleOpenCategoryModal('expense')}
         onOpenCalculator={() => setIsCalculatorOpen(true)}
+        onExportPdf={handleExportPdf}
         onOpenWhatsNew={() => showWhatsNewAlert(theme, true)}
-        onOpenAddModal={handleOpenAdd}
-        onOpenAuthModal={() => setIsAuthOpen(true)}
         onOpenProfile={() => setIsProfileOpen(true)}
+        onOpenAuthModal={() => setIsAuthOpen(true)}
         onLogout={handleLogout}
+        onReconnect={() => refreshData()}
       />
+
+      <div className="app-main-area">
+        {/* Sticky Clean Top Bar */}
+        <Navbar
+          currentYear={currentYear}
+          currentMonth={currentMonth}
+          theme={theme}
+          user={user}
+          activeDashboard={activeDashboard}
+          isOfflineOrWaking={isOfflineOrWaking || isServerWakingUp}
+          onReconnect={() => refreshData()}
+          onPrevMonth={handlePrevMonth}
+          onNextMonth={handleNextMonth}
+          onJumpToday={handleJumpToday}
+          onSelectMonthYear={(y, m) => {
+            setCurrentYear(y);
+            setCurrentMonth(m);
+          }}
+          onToggleTheme={toggleTheme}
+          onExportPdf={handleExportPdf}
+          onOpenCategories={() => handleOpenCategoryModal('expense')}
+          onOpenCalculator={() => setIsCalculatorOpen(true)}
+          onOpenWhatsNew={() => showWhatsNewAlert(theme, true)}
+          onOpenAddModal={handleOpenAdd}
+          onOpenAuthModal={() => setIsAuthOpen(true)}
+          onOpenProfile={() => setIsProfileOpen(true)}
+          onLogout={handleLogout}
+        />
+
+        <div className="app-content-inner">
 
       {/* Cloud Server Cold-Start Warmup Notice */}
       {(isServerWakingUp || isOfflineOrWaking) && (
@@ -1021,6 +1072,14 @@ export function App() {
         </main>
       ) : (
         <main className="dashboard-content-view monthly-view" key={`monthly-${monthYearKey}`}>
+          {isMonthlyLoading && !summary && rawTransactions.length === 0 ? (
+            <VesselSeaLoader
+              variant="inline"
+              theme={theme}
+              message={`Loading ${getMonthName(currentMonth, currentYear)} ledger...`}
+            />
+          ) : (
+            <>
           {/* Monthly Budget Card */}
           <BudgetCard
             budgetLimit={
@@ -1091,6 +1150,8 @@ export function App() {
             onOpenCategoryManager={() => handleOpenCategoryModal('expense')}
             onExportPdf={handleExportPdf}
           />
+            </>
+          )}
         </main>
       )}
 
@@ -1211,6 +1272,8 @@ export function App() {
 
       {/* Toast Notifications */}
       <ToastContainer toasts={toasts} />
+        </div>
+      </div>
     </div>
   );
 }

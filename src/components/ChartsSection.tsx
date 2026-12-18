@@ -45,7 +45,7 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
       {
         data: doughnutData,
         backgroundColor: doughnutColors,
-        borderColor: isDark ? '#0A1326' : '#ffffff',
+        borderColor: isDark ? '#111318' : '#ffffff',
         borderWidth: 3,
         hoverOffset: 6,
       },
@@ -91,8 +91,8 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
       {
         label: 'Daily Spending (₹)',
         data: barValues,
-        backgroundColor: isDark ? 'rgba(255, 87, 34, 0.85)' : '#2563eb',
-        hoverBackgroundColor: isDark ? '#FF7A45' : '#1d4ed8',
+        backgroundColor: isDark ? '#6366f1' : '#2563eb',
+        hoverBackgroundColor: isDark ? '#818cf8' : '#1d4ed8',
         borderRadius: 6,
         borderSkipped: false,
       },
@@ -136,16 +136,14 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
       <div
         className="chart-card chart-card-doughnut"
         style={{
-          borderRadius: '20px',
+          borderRadius: '16px',
           border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
-          borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
-          background: isDark ? 'rgba(10, 19, 38, 0.85)' : '#ffffff',
-          backdropFilter: 'blur(20px)',
+          background: isDark ? '#111318' : '#ffffff',
           boxShadow: isDark
-            ? '0 12px 32px rgba(0, 0, 0, 0.45)'
-            : '0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04)',
-          padding: '24px',
-          transition: 'all 0.25s ease',
+            ? '0 4px 18px -4px rgba(0, 0, 0, 0.45)'
+            : '0 2px 10px -2px rgba(15, 23, 42, 0.04)',
+          padding: '22px',
+          transition: 'border-color 0.2s ease',
         }}
       >
         <div className="chart-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
@@ -156,8 +154,8 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
                   width: '28px',
                   height: '28px',
                   borderRadius: '8px',
-                  backgroundColor: isDark ? 'rgba(6, 182, 212, 0.15)' : '#eff6ff',
-                  color: isDark ? '#22d3ee' : '#2563eb',
+                  backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ecfdf5',
+                  color: isDark ? '#10b981' : '#059669',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -190,16 +188,14 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
       <div
         className="chart-card chart-card-daily"
         style={{
-          borderRadius: '20px',
+          borderRadius: '16px',
           border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
-          borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
-          background: isDark ? 'rgba(10, 19, 38, 0.85)' : '#ffffff',
-          backdropFilter: 'blur(20px)',
+          background: isDark ? '#111318' : '#ffffff',
           boxShadow: isDark
-            ? '0 12px 32px rgba(0, 0, 0, 0.45)'
-            : '0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04)',
-          padding: '24px',
-          transition: 'all 0.25s ease',
+            ? '0 4px 18px -4px rgba(0, 0, 0, 0.45)'
+            : '0 2px 10px -2px rgba(15, 23, 42, 0.04)',
+          padding: '22px',
+          transition: 'border-color 0.2s ease',
         }}
       >
         <div className="chart-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
@@ -210,8 +206,8 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
                   width: '28px',
                   height: '28px',
                   borderRadius: '8px',
-                  backgroundColor: isDark ? 'rgba(255, 87, 34, 0.15)' : '#fff7ed',
-                  color: isDark ? '#FF5722' : '#ea580c',
+                  backgroundColor: isDark ? 'rgba(99, 102, 241, 0.14)' : '#eff6ff',
+                  color: isDark ? '#818cf8' : '#2563eb',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

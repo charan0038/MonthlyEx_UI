@@ -77,17 +77,15 @@ export const TransactionsList: React.FC<TransactionsListProps> = ({
       id="transactions-section"
       className="transactions-card"
       style={{
-        borderRadius: '20px',
+        borderRadius: '16px',
         border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
-        borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
-        background: isDark ? 'rgba(10, 19, 38, 0.85)' : '#ffffff',
-        backdropFilter: 'blur(20px)',
+        background: isDark ? '#111318' : '#ffffff',
         boxShadow: isDark
-          ? '0 12px 32px rgba(0, 0, 0, 0.45)'
-          : '0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04)',
+          ? '0 4px 18px -4px rgba(0, 0, 0, 0.45)'
+          : '0 2px 10px -2px rgba(15, 23, 42, 0.04)',
         overflow: 'hidden',
-        marginBottom: '28px',
-        transition: 'all 0.25s ease',
+        marginBottom: '24px',
+        transition: 'border-color 0.2s ease',
       }}
     >
       <div

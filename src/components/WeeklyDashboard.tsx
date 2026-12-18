@@ -33,6 +33,7 @@ import { api, isNetworkFailure } from '../services/api';
 import { formatINR } from '../utils/formatters';
 import { exportWeeklyPdfReport } from '../utils/pdfExport';
 import { CategoryIcon } from './CategoryIcon';
+import { VesselSeaLoader } from './VesselSeaLoader';
 import { getCategoryMeta } from '../constants/categories';
 import './WeeklyDashboard.css';
 
@@ -328,6 +329,16 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
   };
 
   const todayStr = new Date().toISOString().substring(0, 10);
+
+  if (isLoading && !summary) {
+    return (
+      <VesselSeaLoader
+        variant="inline"
+        theme={theme}
+        message="Charting Weekly Cash Flow..."
+      />
+    );
+  }
 
   return (
     <div

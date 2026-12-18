@@ -3,9 +3,8 @@ import {
   ShieldCheck,
   AlertCircle,
   AlertTriangle,
-  Settings2,
+  SlidersHorizontal,
   Coins,
-  Sparkles,
   ArrowRight,
   CheckCircle2,
 } from 'lucide-react';
@@ -44,7 +43,6 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
   const isDanger = isBudgetSet && budgetLimit > 0 && totalExpense > budgetLimit;
   const isWarning = isBudgetSet && !isDanger && budgetLimit > 0 && totalExpense >= budgetLimit * 0.8;
 
-  // Dual-zone gauge calculation
   const excessAmount = Math.max(0, totalExpense - budgetLimit);
   let baseBarPercent = 0;
   let excessBarPercent = 0;
@@ -54,7 +52,6 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
       baseBarPercent = Math.min(100, Math.max(0, usedPercentage));
       excessBarPercent = 0;
     } else {
-      // Scale proportionally so safe zone + excess fill the gauge
       baseBarPercent = (budgetLimit / totalExpense) * 100;
       excessBarPercent = (excessAmount / totalExpense) * 100;
     }
@@ -67,223 +64,194 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
       style={{
         position: 'relative',
         overflow: 'hidden',
-        borderRadius: '20px',
-        border: isDark ? '1px solid rgba(255, 255, 255, 0.09)' : '1px solid #e2e8f0',
-        background: isDark
-          ? 'linear-gradient(180deg, rgba(10, 19, 38, 0.92) 0%, rgba(6, 12, 24, 0.88) 100%)'
-          : '#ffffff',
+        borderRadius: '16px',
         padding: '24px 26px',
-        backdropFilter: 'blur(24px)',
-        boxShadow: isDark
-          ? '0 20px 45px -10px rgba(0, 0, 0, 0.65), 0 0 1px rgba(255, 255, 255, 0.1)'
-          : '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04)',
-        marginBottom: '24px',
-        transition: 'all 0.25s ease',
+        marginBottom: '20px',
       }}
     >
-      {/* Top Right Ambient Glow */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-60px',
-          right: '-60px',
-          width: '200px',
-          height: '200px',
-          borderRadius: '50%',
-          background: isDanger
-            ? isDark ? 'rgba(244, 63, 94, 0.14)' : 'rgba(244, 63, 94, 0.08)'
-            : isDark ? 'rgba(255, 87, 34, 0.12)' : 'rgba(37, 99, 235, 0.08)',
-          filter: 'blur(50px)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Top Row: Title + Emergency Beacon + Telemetry Readout */}
+      {/* Top Executive Header Row */}
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '14px',
+          gap: '16px',
           marginBottom: '20px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <h2
-            style={{
-              fontSize: '18px',
-              fontWeight: 800,
-              letterSpacing: '-0.3px',
-              color: isDark ? '#ffffff' : '#0f172a',
-              margin: 0,
-              transition: 'color 0.2s ease',
-            }}
-          >
-            Monthly Budget
-          </h2>
-
-          {!isBudgetSet ? (
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
             <span
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 10px',
-                borderRadius: '999px',
-                background: isDark ? 'rgba(148, 163, 184, 0.12)' : '#f1f5f9',
-                color: isDark ? '#94a3b8' : '#475569',
-                border: isDark ? '1px solid rgba(148, 163, 184, 0.25)' : '1px solid #cbd5e1',
                 fontSize: '11.5px',
                 fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.07em',
+                color: isDark ? '#a1a1aa' : '#71717a',
               }}
             >
-              <AlertCircle size={13} /> Not Set
+              Monthly Budget Allocation
             </span>
-          ) : isDanger ? (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '3px 10px',
-                borderRadius: '999px',
-                background: isDark ? 'rgba(244, 63, 94, 0.15)' : '#fff1f2',
-                color: isDark ? '#fda4af' : '#be123c',
-                border: isDark ? '1px solid rgba(244, 63, 94, 0.45)' : '1px solid #fecdd3',
-                fontSize: '11.5px',
-                fontWeight: 700,
-                boxShadow: isDark ? '0 0 16px rgba(244, 63, 94, 0.35)' : 'none',
-              }}
-            >
+
+            {!isBudgetSet ? (
               <span
                 style={{
-                  width: '6px',
-                  height: '6px',
-                  borderRadius: '50%',
-                  backgroundColor: '#f43f5e',
-                  boxShadow: '0 0 8px #f43f5e',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                  background: isDark ? 'rgba(161, 161, 170, 0.1)' : '#f4f4f5',
+                  color: isDark ? '#a1a1aa' : '#52525b',
+                  border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e4e4e7',
+                  fontSize: '11px',
+                  fontWeight: 600,
                 }}
-              />
-              Exceeded {Math.round(usedPercentage)}%
-            </span>
-          ) : isWarning ? (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 10px',
-                borderRadius: '999px',
-                background: isDark ? 'rgba(245, 158, 11, 0.15)' : '#fffbeb',
-                color: isDark ? '#fcd34d' : '#b45309',
-                border: isDark ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid #fde68a',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <AlertCircle size={13} /> Warning (80%+)
-            </span>
-          ) : (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 10px',
-                borderRadius: '999px',
-                background: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ecfdf5',
-                color: isDark ? '#6ee7b7' : '#047857',
-                border: isDark ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid #a7f3d0',
-                fontSize: '11.5px',
-                fontWeight: 600,
-                boxShadow: isDark ? '0 0 12px rgba(16, 185, 129, 0.25)' : 'none',
-              }}
-            >
-              <ShieldCheck size={13} /> On Track
-            </span>
-          )}
-        </div>
-
-        {/* Right Telemetry & Settings Button */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <div style={{ fontSize: '13px', color: isDark ? '#8A99AD' : '#64748b' }}>
-            Telemetry:{' '}
-            <strong
-              style={{
-                color: isDark ? '#ffffff' : '#0f172a',
-                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                fontSize: '14px',
-                fontWeight: 700,
-                letterSpacing: '-0.3px',
-              }}
-            >
-              Spent: {formatINR(totalExpense)} of {isBudgetSet ? formatINR(budgetLimit) : 'Not Set'}
-            </strong>
+              >
+                Not Set
+              </span>
+            ) : isDanger ? (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                  background: isDark ? 'rgba(244, 63, 94, 0.12)' : '#fff1f2',
+                  color: isDark ? '#fda4af' : '#be123c',
+                  border: isDark ? '1px solid rgba(244, 63, 94, 0.3)' : '1px solid #fecdd3',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                }}
+              >
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#f43f5e' }} />
+                Over by {Math.round(usedPercentage - 100)}%
+              </span>
+            ) : isWarning ? (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                  background: isDark ? 'rgba(245, 158, 11, 0.12)' : '#fffbeb',
+                  color: isDark ? '#fcd34d' : '#b45309',
+                  border: isDark ? '1px solid rgba(245, 158, 11, 0.28)' : '1px solid #fde68a',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                }}
+              >
+                <AlertCircle size={12} /> {Math.round(usedPercentage)}% Utilized
+              </span>
+            ) : (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                  background: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ecfdf5',
+                  color: isDark ? '#6ee7b7' : '#047857',
+                  border: isDark ? '1px solid rgba(16, 185, 129, 0.28)' : '1px solid #a7f3d0',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                }}
+              >
+                <ShieldCheck size={12} /> On Track
+              </span>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenBudgetModal}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 13px',
-              borderRadius: '10px',
-              border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #cbd5e1',
-              background: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
-              color: isDark ? '#e2e8f0' : '#1e293b',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.18s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = isDark ? '#FF5722' : '#2563eb';
-              e.currentTarget.style.backgroundColor = isDark ? 'rgba(255, 87, 34, 0.12)' : '#ffffff';
-              e.currentTarget.style.color = isDark ? '#FF5722' : '#2563eb';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : '#cbd5e1';
-              e.currentTarget.style.backgroundColor = isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc';
-              e.currentTarget.style.color = isDark ? '#e2e8f0' : '#1e293b';
-            }}
-          >
-            <Settings2 size={13} color={isDark ? '#FF5722' : '#2563eb'} />
-            <span>Set Budget</span>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap' }}>
+            <span
+              className="tabular-nums"
+              style={{
+                fontSize: '28px',
+                fontWeight: 700,
+                letterSpacing: '-0.03em',
+                color: isDark ? '#fafafa' : '#09090b',
+                lineHeight: 1.1,
+              }}
+            >
+              {isBudgetSet ? formatINR(budgetLimit) : 'Not Configured'}
+            </span>
+            {isBudgetSet && (
+              <span
+                className="tabular-nums"
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  color: isDark ? '#a1a1aa' : '#71717a',
+                }}
+              >
+                {formatINR(totalExpense)} spent so far
+              </span>
+            )}
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenBudgetModal}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '8px 13px',
+            borderRadius: '10px',
+            border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(15, 23, 42, 0.12)',
+            background: isDark ? '#181b24' : '#ffffff',
+            color: isDark ? '#f4f4f5' : '#09090b',
+            fontSize: '12.5px',
+            fontWeight: 600,
+            cursor: 'pointer',
+            boxShadow: isDark ? 'none' : '0 1px 2px rgba(15, 23, 42, 0.05)',
+            transition: 'all 0.16s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = '#10b981';
+            e.currentTarget.style.color = '#10b981';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(15, 23, 42, 0.12)';
+            e.currentTarget.style.color = isDark ? '#f4f4f5' : '#09090b';
+          }}
+        >
+          <SlidersHorizontal size={13} />
+          <span>Adjust Budget</span>
+        </button>
       </div>
 
-      {/* High-Precision Gauge Progress Bar */}
-      <div style={{ marginBottom: '16px' }}>
+      {/* Slim Precision Progress Track */}
+      <div>
         <div
           style={{
             position: 'relative',
-            height: '18px',
+            height: '8px',
             width: '100%',
             overflow: 'hidden',
             borderRadius: '999px',
-            border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #e2e8f0',
-            backgroundColor: isDark ? 'rgba(0, 0, 0, 0.65)' : '#f1f5f9',
-            boxShadow: isDark ? 'inset 0 2px 6px rgba(0, 0, 0, 0.7)' : 'inset 0 1px 3px rgba(0, 0, 0, 0.06)',
-            padding: '2px',
+            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.07)' : '#e4e4e7',
             display: 'flex',
           }}
         >
-          {/* Safe Zone */}
           <div
             style={{
               width: `${baseBarPercent}%`,
               height: '100%',
               borderRadius: '999px',
-              background: isDark ? 'linear-gradient(90deg, #0284c7 0%, #059669 100%)' : 'linear-gradient(90deg, #2563eb 0%, #10b981 100%)',
-              boxShadow: isDark ? '0 0 14px rgba(16, 185, 129, 0.4)' : '0 2px 6px rgba(37, 99, 235, 0.25)',
-              transition: 'width 0.4s ease',
+              background: isDanger
+                ? '#10b981'
+                : isWarning
+                ? 'linear-gradient(90deg, #10b981 0%, #f59e0b 100%)'
+                : 'linear-gradient(90deg, #059669 0%, #34d399 100%)',
+              transition: 'width 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           />
-          {/* Exceeded Portion (Animated Hazard Stripes in Neon Coral) */}
           {excessBarPercent > 0 && (
             <div
               className="animate-hazard-stripes"
@@ -291,8 +259,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
                 width: `${excessBarPercent}%`,
                 height: '100%',
                 borderRadius: '999px',
-                boxShadow: isDark ? '0 0 20px rgba(244, 63, 94, 0.65)' : '0 2px 8px rgba(244, 63, 94, 0.35)',
-                transition: 'width 0.4s ease',
+                transition: 'width 0.45s ease',
               }}
             />
           )}
@@ -300,43 +267,47 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
 
         {/* Sub-Indicators */}
         <div
+          className="tabular-nums"
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginTop: '8px',
+            marginTop: '10px',
             fontSize: '12px',
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-            fontWeight: 600,
+            fontWeight: 500,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             {!isBudgetSet ? (
-              <span style={{ color: isDark ? '#8A99AD' : '#64748b' }}>Click "Set Budget" to define monthly spending limit</span>
+              <span style={{ color: isDark ? '#71717a' : '#71717a' }}>
+                Click "Adjust Budget" to set a monthly spending cap
+              </span>
             ) : isDanger ? (
-              <span style={{ color: isDark ? '#FB7185' : '#dc2626', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <AlertTriangle size={13} color="#F43F5E" />
-                Exceeded by: {formatINR(excessAmount)}
+              <span style={{ color: isDark ? '#fda4af' : '#dc2626', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 600 }}>
+                <AlertTriangle size={13} color="#f43f5e" />
+                Exceeded limit by {formatINR(excessAmount)}
               </span>
             ) : (
-              <span style={{ color: isDark ? '#34D399' : '#047857' }}>Remaining: {formatINR(budgetLeft)}</span>
+              <span style={{ color: isDark ? '#34d399' : '#059669', fontWeight: 600 }}>
+                {formatINR(budgetLeft)} remaining
+              </span>
             )}
           </div>
 
-          <div style={{ color: isDanger ? (isDark ? '#FB7185' : '#dc2626') : (isDark ? '#8A99AD' : '#64748b'), fontWeight: 700 }}>
+          <div style={{ color: isDanger ? '#f43f5e' : (isDark ? '#a1a1aa' : '#52525b'), fontWeight: 600 }}>
             {isBudgetSet ? `${Math.round(usedPercentage)}% used` : '0% used'}
           </div>
         </div>
       </div>
 
-      {/* Bottom Settlement Row */}
+      {/* Bottom Surplus Settlement Row */}
       {netBalance > 0 && (onCashCheckout || onRolloverBalance) && (
         <div
           className="budget-settlement-row"
           style={{
-            marginTop: '16px',
+            marginTop: '18px',
             paddingTop: '16px',
-            borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #f1f5f9',
+            borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid rgba(15, 23, 42, 0.06)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -344,28 +315,21 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
             gap: '12px',
           }}
         >
-          <div className="budget-surplus-info" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: isDark ? '#8A99AD' : '#475569' }}>
-            <div
+          <div className="budget-surplus-info" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: isDark ? '#a1a1aa' : '#52525b' }}>
+            <span
               style={{
-                width: '22px',
-                height: '22px',
+                width: '7px',
+                height: '7px',
                 borderRadius: '50%',
-                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#ecfdf5',
-                color: isDark ? '#34d399' : '#059669',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: isDark ? 'none' : '0 1px 3px rgba(5, 150, 105, 0.15)',
+                backgroundColor: '#10b981',
               }}
-            >
-              <CheckCircle2 size={14} />
-            </div>
-            <span>Net Balance surplus:</span>
+            />
+            <span>Available Surplus:</span>
             <strong
+              className="tabular-nums"
               style={{
-                color: isDark ? '#34D399' : '#047857',
-                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                fontSize: '14px',
+                color: isDark ? '#fafafa' : '#09090b',
+                fontSize: '13.5px',
                 fontWeight: 700,
               }}
             >
@@ -373,7 +337,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
             </strong>
           </div>
 
-          <div className="budget-settlement-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div className="budget-settlement-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {onCashCheckout && (
               <button
                 type="button"
@@ -383,25 +347,21 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '7px 14px',
-                  borderRadius: '10px',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #fde68a',
-                  background: isDark ? 'rgba(255, 255, 255, 0.03)' : '#fffbeb',
-                  color: isDark ? '#cbd5e1' : '#92400e',
-                  fontSize: '11.5px',
+                  padding: '7px 13px',
+                  borderRadius: '9px',
+                  border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(15, 23, 42, 0.12)',
+                  background: isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff',
+                  color: isDark ? '#e4e4e7' : '#27272a',
+                  fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  transition: 'all 0.18s ease',
+                  transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.25)' : '#d97706';
-                  e.currentTarget.style.backgroundColor = isDark ? 'rgba(255, 255, 255, 0.08)' : '#fef3c7';
-                  e.currentTarget.style.color = isDark ? '#ffffff' : '#78350f';
+                  e.currentTarget.style.backgroundColor = isDark ? 'rgba(255, 255, 255, 0.07)' : '#f4f4f5';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : '1px solid #fde68a';
-                  e.currentTarget.style.backgroundColor = isDark ? 'rgba(255, 255, 255, 0.03)' : '#fffbeb';
-                  e.currentTarget.style.color = isDark ? '#cbd5e1' : '#92400e';
+                  e.currentTarget.style.backgroundColor = isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff';
                 }}
               >
                 <Coins size={13} color="#f59e0b" />
@@ -415,18 +375,17 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '7px 14px',
-                  borderRadius: '10px',
-                  border: isDark ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid #bbf7d0',
-                  background: isDark ? 'rgba(16, 185, 129, 0.12)' : '#f0fdf4',
-                  color: isDark ? '#34d399' : '#15803d',
-                  fontSize: '11.5px',
-                  fontWeight: 700,
-                  boxShadow: isDark ? '0 0 14px rgba(16, 185, 129, 0.2)' : '0 1px 3px rgba(16, 185, 129, 0.12)',
+                  padding: '7px 13px',
+                  borderRadius: '9px',
+                  border: isDark ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid #a7f3d0',
+                  background: isDark ? 'rgba(16, 185, 129, 0.1)' : '#ecfdf5',
+                  color: isDark ? '#34d399' : '#047857',
+                  fontSize: '12px',
+                  fontWeight: 600,
                 }}
               >
                 <CheckCircle2 size={13} />
-                <span>Transferred to Next Month Opening Balance ({formatINR(netBalance)})</span>
+                <span>Rolled Over ({formatINR(netBalance)})</span>
               </div>
             ) : onRolloverBalance ? (
               <button
@@ -437,32 +396,24 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '7px 14px',
-                  borderRadius: '10px',
-                  border: isDark ? '1px solid rgba(6, 182, 212, 0.45)' : '1px solid #bfdbfe',
-                  background: isDark
-                    ? 'linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%)'
-                    : '#eff6ff',
-                  color: isDark ? '#67e8f9' : '#1d4ed8',
-                  fontSize: '11.5px',
-                  fontWeight: 700,
+                  padding: '7px 13px',
+                  borderRadius: '9px',
+                  border: isDark ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid #09090b',
+                  background: isDark ? 'rgba(16, 185, 129, 0.14)' : '#09090b',
+                  color: isDark ? '#6ee7b7' : '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 600,
                   cursor: 'pointer',
-                  boxShadow: isDark ? '0 0 16px rgba(6, 182, 212, 0.25)' : '0 1px 4px rgba(37, 99, 235, 0.12)',
-                  transition: 'all 0.18s ease',
+                  transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = isDark ? 'rgba(6, 182, 212, 0.8)' : '#2563eb';
-                  e.currentTarget.style.backgroundColor = isDark ? 'rgba(6, 182, 212, 0.25)' : '#dbeafe';
-                  e.currentTarget.style.color = isDark ? '#ffffff' : '#1e40af';
+                  e.currentTarget.style.opacity = '0.9';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = isDark ? 'rgba(6, 182, 212, 0.45)' : '#bfdbfe';
-                  e.currentTarget.style.backgroundColor = isDark ? 'linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%)' : '#eff6ff';
-                  e.currentTarget.style.color = isDark ? '#67e8f9' : '#1d4ed8';
+                  e.currentTarget.style.opacity = '1';
                 }}
               >
-                <Sparkles size={13} color={isDark ? '#22d3ee' : '#2563eb'} />
-                <span>Add to Next Month Opening Balance ({formatINR(netBalance)})</span>
+                <span>Rollover to Next Month ({formatINR(netBalance)})</span>
                 <ArrowRight size={13} />
               </button>
             ) : null}

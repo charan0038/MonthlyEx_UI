@@ -20,6 +20,7 @@ import type { EmiLoan, CreateEmiInput, UpdateEmiInput, CategoryMeta, EmiPaymentI
 import { api } from '../services/api';
 import { formatINR } from '../utils/formatters';
 import { CategoryIcon } from './CategoryIcon';
+import { VesselSeaLoader } from './VesselSeaLoader';
 import './EmiDashboard.css';
 
 interface EmiDashboardProps {
@@ -406,10 +407,11 @@ export const EmiDashboard: React.FC<EmiDashboardProps> = ({
 
       {/* EMI Cards Grid or Empty State */}
       {isLoading && emis.length === 0 ? (
-        <div className="emi-empty-state">
-          <div className="btn-spinner" style={{ width: 32, height: 32 }} />
-          <p className="emi-empty-desc">Loading your dues and commitment records...</p>
-        </div>
+        <VesselSeaLoader
+          variant="inline"
+          theme={theme}
+          message="Loading your dues & commitments..."
+        />
       ) : filteredEmis.length === 0 ? (
         <div className="emi-empty-state">
           <div className="emi-empty-icon">

@@ -1,0 +1,271 @@
+/* ==========================================================================
+   VESSEL SEA LOADER — Ship Carrying Savings Across Animated Ocean Waves
+   ========================================================================== */
+
+.vessel-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(7, 8, 12, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: vesselFadeIn 0.25s ease-out;
+}
+
+.vessel-loader-overlay[data-theme="light"] {
+  background: rgba(244, 245, 248, 0.95);
+}
+
+.vessel-loader-inline {
+  width: 100%;
+  min-height: 320px;
+  border-radius: 16px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: var(--bg-surface, #0f1117);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  animation: vesselFadeIn 0.25s ease-out;
+}
+
+.vessel-loader-inline[data-theme="light"] {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Ocean Stage Container */
+.vessel-sea-stage {
+  position: relative;
+  width: 240px;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.14) 0%, rgba(99, 102, 241, 0.08) 55%, transparent 80%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="light"] .vessel-sea-stage {
+  background: radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.07) 55%, #f8fafc 90%);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Horizon Stars / Sky Accent */
+.vessel-sky-glow {
+  position: absolute;
+  top: 12px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, rgba(16, 185, 129, 0.08) 55%, transparent 75%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Floating Savings Coin Sparkles */
+.vessel-coin-sparkle {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fbbf24;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.vessel-coin-sparkle.c1 {
+  top: 28px;
+  left: 72px;
+  animation: coinFloat 2.4s ease-in-out infinite;
+}
+
+.vessel-coin-sparkle.c2 {
+  top: 20px;
+  right: 70px;
+  animation: coinFloat 2.8s ease-in-out 0.6s infinite;
+}
+
+.vessel-coin-sparkle.c3 {
+  top: 40px;
+  left: 116px;
+  font-size: 12px;
+  color: #34d399;
+  animation: coinFloat 2.2s ease-in-out 1.1s infinite;
+}
+
+/* Animated Ship Group */
+.vessel-ship-bob {
+  position: relative;
+  z-index: 3;
+  margin-top: 8px;
+  transform-origin: center 70%;
+  animation: vesselSailBob 2.6s ease-in-out infinite;
+}
+
+/* Wake Foam Trail Behind Hull */
+.vessel-wake-line {
+  position: absolute;
+  bottom: 42px;
+  left: 34px;
+  width: 44px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55));
+  z-index: 3;
+  animation: wakePulse 1.4s ease-in-out infinite;
+}
+
+[data-theme="light"] .vessel-wake-line {
+  background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.45));
+}
+
+/* Parallax Ocean Waves */
+.vessel-waves-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vessel-wave-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+}
+
+.vessel-wave-back {
+  z-index: 2;
+  opacity: 0.55;
+  animation: waveScroll 4.6s linear infinite;
+}
+
+.vessel-wave-front {
+  z-index: 5;
+  opacity: 0.92;
+  animation: waveScroll 2.8s linear infinite reverse;
+}
+
+/* Text & Progress Track */
+.vessel-loader-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 18px;
+  gap: 6px;
+}
+
+.vessel-loader-brand {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #10b981;
+}
+
+.vessel-loader-msg {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main, #fafafa);
+  letter-spacing: -0.01em;
+}
+
+.vessel-loader-sub {
+  font-size: 12px;
+  color: var(--text-muted, #a1a1aa);
+}
+
+.vessel-loader-bar-track {
+  width: 180px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+[data-theme="light"] .vessel-loader-bar-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.vessel-loader-bar-fill {
+  width: 42%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #34d399 50%, #6366f1 100%);
+  animation: barSail 1.5s ease-in-out infinite;
+}
+
+/* Keyframes */
+@keyframes vesselSailBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-2.2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2.4deg);
+  }
+}
+
+@keyframes waveScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes coinFloat {
+  0%, 100% {
+    transform: translateY(4px) scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-6px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes wakePulse {
+  0%, 100% {
+    transform: translateX(0) scaleX(0.85);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateX(-8px) scaleX(1.15);
+    opacity: 0.85;
+  }
+}
+
+@keyframes barSail {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes vesselFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
