@@ -13,11 +13,12 @@ import {
   Sun,
   Moon,
   ArrowUpRight,
-  PiggyBank,
   ShieldCheck,
   Sparkles,
+  Ship,
+  Mic,
+  Landmark,
 } from 'lucide-react';
-import DodgeField from './DodgeField';
 import { api, RateLimitError } from '../services/api';
 import type { User } from '../types';
 import './LoginScreen.css';
@@ -44,19 +45,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [isWakingUp, setIsWakingUp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  // Responsive mobile screen detection
-  const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 640 : false
-  );
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 640);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // Warm up the backend & Neon DB as soon as the login page loads
   useEffect(() => {
@@ -193,11 +181,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       <header className="login-top-bar">
         <div className="login-brand">
           <div className="login-brand-icon">
-            <img src="/logo-icon.png" alt="Vessel" className="login-brand-logo-img" />
+            <Ship size={18} strokeWidth={2.2} />
           </div>
           <div className="login-brand-text">
-            <span className="login-brand-name">Vessel</span>
-            <span className="login-brand-tag">Expense Tracker</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span className="login-brand-name">Vessel</span>
+              <span className="login-brand-pro">PRO</span>
+            </div>
+            <span className="login-brand-tag">Wealth &amp; Cashflow OS</span>
           </div>
         </div>
 
@@ -207,138 +198,153 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
           aria-label="Toggle Theme"
         >
-          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>
       </header>
 
       {/* Main Dual-Panel Container */}
       <main className="login-content-container">
         <div className="login-split-layout">
-          {/* Left: Animated 3D Showcase Panel (Desktop) */}
+          {/* Left: Executive Fintech Showcase Panel (Desktop) */}
           <section className="login-showcase-panel">
             <div className="showcase-badge">
-              <Sparkles size={14} className="sparkle-icon" />
-              <span>Smart Financial Intelligence</span>
+              <Sparkles size={13} className="sparkle-icon" />
+              <span>Executive Finance Intelligence</span>
             </div>
 
-            <h2 className="showcase-headline">
-              Master Your Money, <br />
-              <span className="showcase-gradient-text">Grow Your Savings</span>
-            </h2>
+            <h1 className="showcase-headline">
+              Command Your Cashflow, <br />
+              <span className="showcase-gradient-text">Track Every Rupee.</span>
+            </h1>
 
             <p className="showcase-subtext">
-              Track daily expenses in real time, automate piggy-bank savings, and gain complete clarity over your monthly cash flow.
+              Real-time expense ledger, monthly budget precision, EMI &amp; commitment tracking, and hands-free Voice MCP control.
             </p>
 
-            {/* 3D Visual Stage with dynamic floating elements */}
-            <div className="showcase-stage">
-              <div className="showcase-glow-backdrop" />
+            {/* Sleek Interactive Bento Preview */}
+            <div className="showcase-bento-stage">
+              <div className="showcase-preview-card">
+                <div className="preview-card-top">
+                  <div>
+                    <span className="preview-kicker">MONTHLY CASHFLOW</span>
+                    <div className="preview-metric-row">
+                      <span className="preview-amount tabular-nums">₹29,974</span>
+                      <span className="preview-delta">
+                        <ArrowUpRight size={12} /> +12.4%
+                      </span>
+                    </div>
+                  </div>
+                  <span className="preview-status-chip">
+                    <span className="preview-status-dot" /> Live Ledger
+                  </span>
+                </div>
 
-              <div className="showcase-image-frame">
-                <img
-                  src="/login-hero.png"
-                  alt="Vessel Financial Intelligence"
-                  className="showcase-3d-img"
-                />
+                {/* Precision SVG Cashflow Curve */}
+                <svg
+                  className="preview-sparkline"
+                  viewBox="0 0 360 76"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M0 58 C 42 52, 68 32, 108 38 C 148 44, 174 18, 216 24 C 258 30, 294 10, 360 14 L 360 76 L 0 76 Z"
+                    fill="url(#loginSparkFill)"
+                  />
+                  <path
+                    d="M0 58 C 42 52, 68 32, 108 38 C 148 44, 174 18, 216 24 C 258 30, 294 10, 360 14"
+                    stroke="url(#loginSparkStroke)"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="356" cy="14" r="4" fill="#10b981" />
+                  <defs>
+                    <linearGradient id="loginSparkFill" x1="180" y1="10" x2="180" y2="76" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#10b981" stopOpacity="0.24" />
+                      <stop offset="1" stopColor="#10b981" stopOpacity="0" />
+                    </linearGradient>
+                    <linearGradient id="loginSparkStroke" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#6366f1" />
+                      <stop offset="0.55" stopColor="#10b981" />
+                      <stop offset="1" stopColor="#34d399" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+
+                <div className="preview-mini-grid">
+                  <div className="preview-mini-tile">
+                    <div className="preview-mini-icon icon-green">
+                      <ShieldCheck size={14} />
+                    </div>
+                    <div>
+                      <span className="preview-mini-label">Budget Control</span>
+                      <span className="preview-mini-val">95% On Track</span>
+                    </div>
+                  </div>
+                  <div className="preview-mini-tile">
+                    <div className="preview-mini-icon icon-indigo">
+                      <Landmark size={14} />
+                    </div>
+                    <div>
+                      <span className="preview-mini-label">EMIs &amp; Dues</span>
+                      <span className="preview-mini-val">Auto-Tracked</span>
+                    </div>
+                  </div>
+                  <div className="preview-mini-tile">
+                    <div className="preview-mini-icon icon-amber">
+                      <Mic size={14} />
+                    </div>
+                    <div>
+                      <span className="preview-mini-label">Voice MCP</span>
+                      <span className="preview-mini-val">Hands-Free</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-
-              {/* Floating Stat Card 1: Monthly Income */}
-              <div className="floating-stat-card card-salary">
-                <div className="stat-icon-wrap icon-green">
-                  <ArrowUpRight size={18} />
-                </div>
-                <div className="stat-text-wrap">
-                  <span className="stat-label">Monthly Income</span>
-                  <span className="stat-value text-green">+₹29,974 Inflow</span>
-                </div>
-              </div>
-
-              {/* Floating Stat Card 2: PiggyBank Savings */}
-              <div className="floating-stat-card card-savings">
-                <div className="stat-icon-wrap icon-cyan">
-                  <PiggyBank size={18} />
-                </div>
-                <div className="stat-text-wrap">
-                  <span className="stat-label">PiggyBank Savings</span>
-                  <span className="stat-value text-cyan">₹1,644 Saved</span>
-                </div>
-              </div>
-
-              {/* Floating Stat Card 3: Budget Control */}
-              <div className="floating-stat-card card-budget">
-                <div className="stat-icon-wrap icon-purple">
-                  <ShieldCheck size={18} />
-                </div>
-                <div className="stat-text-wrap">
-                  <span className="stat-label">Budget Discipline</span>
-                  <span className="stat-value text-purple">95% Controlled</span>
-                </div>
-              </div>
-
-              {/* Floating ambient decorative currency tokens */}
-              <div className="floating-token token-rupee-1">₹</div>
-              <div className="floating-token token-rupee-2">₹</div>
             </div>
 
             {/* Bottom feature highlights */}
             <div className="showcase-features-row">
               <div className="showcase-feature-item">
                 <div className="feature-dot dot-emerald" />
-                <span>Real-Time Tracking</span>
-              </div>
-              <div className="showcase-feature-item">
-                <div className="feature-dot dot-sky" />
-                <span>PiggyBank Savings</span>
+                <span>Real-Time Ledger</span>
               </div>
               <div className="showcase-feature-item">
                 <div className="feature-dot dot-violet" />
-                <span>Smart Insights</span>
+                <span>EMI &amp; Dues Tracker</span>
+              </div>
+              <div className="showcase-feature-item">
+                <div className="feature-dot dot-sky" />
+                <span>Voice &amp; PDF Reports</span>
               </div>
             </div>
           </section>
 
-          {/* Right: Authentication Card */}
+          {/* Right: Portrait Executive Authentication Card */}
           <div className="login-form-column">
             <div className="login-card">
-              {/* Mobile Animated Hero Badge */}
-              <div className="mobile-hero-badge">
-                <img
-                  src="/login-hero.png"
-                  alt="Vessel"
-                  className="mobile-hero-thumb"
-                />
-                <div className="mobile-hero-info">
-                  <span className="mobile-hero-title">Vessel Finance</span>
-                  <span className="mobile-hero-sub">Smart Expense &amp; PiggyBank Tracker</span>
-                </div>
-              </div>
+              <div>
+                <div className="login-card-header">
+                  <div className="login-card-brand-header">
+                    <div className="login-card-badge-icon">
+                      <Ship size={20} strokeWidth={2.2} />
+                    </div>
+                    <div className="login-card-badge-meta">
+                      <span className="login-card-title-text">VESSEL</span>
+                      <span className="login-card-subtitle-text">PERSONAL FINANCE OS</span>
+                    </div>
+                  </div>
 
-              <div className="login-card-header">
-                <div className="login-card-brand-header">
-                  <div className="login-card-badge-icon">
-                    <img src="/logo-icon.png" alt="Vessel" className="login-card-logo-img" />
-                  </div>
-                  <div className="login-card-badge-meta">
-                    <span className="login-card-title-text">VESSEL</span>
-                    <span className="login-card-subtitle-text">FINANCE MANAGEMENT</span>
-                  </div>
-                </div>
-
-                <div className="login-card-status-pill">
-                  <div className="card-status-dot-wrap">
-                    <span className="card-status-dot" />
-                    <span className="card-status-text">
-                      {mode === 'login' ? 'SYSTEM ONLINE' : mode === 'register' ? 'NEW REGISTRATION' : 'SECURITY RESET'}
-                    </span>
-                  </div>
-                  <div className="card-status-bars">
-                    <span className="status-bar-line" />
-                    <span className="status-bar-line" />
-                    <span className="status-bar-line" />
-                    <span className="status-bar-line" />
+                  <div className="login-card-status-pill">
+                    <div className="card-status-dot-wrap">
+                      <span className="card-status-dot" />
+                      <span className="card-status-text">
+                        {mode === 'login' ? 'SECURE PORTAL' : mode === 'register' ? 'CREATE ACCOUNT' : 'RESET PASSWORD'}
+                      </span>
+                    </div>
+                    <span className="card-status-tag">TLS</span>
                   </div>
                 </div>
-              </div>
 
               {/* Back to Sign In button when in forgot/reset password mode */}
               {mode === 'forgot' && (
@@ -519,80 +525,26 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </div>
             )}
 
-            {isMobile ? (
-              <button
-                type="submit"
-                className="login-submit-btn"
-                disabled={isLoading || rateLimitSeconds > 0}
-                style={{
-                  width: '100%',
-                  maxWidth: '100%',
-                  margin: '4px 0 0 0',
-                }}
-              >
-                {isLoading ? (
-                  <div className="btn-spinner" />
-                ) : (
-                  <>
-                    <span>
-                      {mode === 'login'
-                        ? 'Sign In'
-                        : mode === 'register'
-                        ? 'Create My Account'
-                        : 'Reset Password'}
-                    </span>
-                    <ArrowRight size={18} />
-                  </>
-                )}
-              </button>
-            ) : (
-              <DodgeField
-                patience={3}
-                fieldHeight={46}
-                reach={45}
-                radius={110}
-                falloff={2}
-                fleeDuration={130}
-                returnDuration={620}
-                returnBounce={0.1}
-                axis="both"
-                wall="clamp"
-                disabled={isLoading || rateLimitSeconds > 0 || mode !== 'login'}
-                onCatch={() => console.log('caught')}
-              >
-                {({ dodges, gave }) => (
-                  <button
-                    type="submit"
-                    className="login-submit-btn"
-                    disabled={isLoading || rateLimitSeconds > 0}
-                    style={{
-                      width: '100%',
-                      maxWidth: '100%',
-                      margin: '0 auto',
-                    }}
-                  >
-                    {isLoading ? (
-                      <div className="btn-spinner" />
-                    ) : (
-                      <>
-                        <span>
-                          {mode === 'login'
-                            ? gave
-                              ? 'Okay, okay · Sign In'
-                              : dodges
-                              ? `Nope x${dodges} · Catch me`
-                              : 'Sign In'
-                            : mode === 'register'
-                            ? 'Create My Account'
-                            : 'Reset Password'}
-                        </span>
-                        <ArrowRight size={18} />
-                      </>
-                    )}
-                  </button>
-                )}
-              </DodgeField>
-            )}
+            <button
+              type="submit"
+              className="login-submit-btn"
+              disabled={isLoading || rateLimitSeconds > 0}
+            >
+              {isLoading ? (
+                <div className="btn-spinner" />
+              ) : (
+                <>
+                  <span>
+                    {mode === 'login'
+                      ? 'Sign In'
+                      : mode === 'register'
+                      ? 'Create Account'
+                      : 'Reset Password'}
+                  </span>
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
 
             {isWakingUp && (
               <p
@@ -667,6 +619,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               )}
             </div>
           </form>
+              </div>
             </div>
           </div>
         </div>

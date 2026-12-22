@@ -90,22 +90,35 @@ export function isNetworkFailure(err: any): boolean {
   );
 }
 
-// Resilient fetch with exponential backoff for Render cold starts & transient Wi-Fi glitches
+// Circuit breaker to avoid hammering Render/Cloudflare when rate-limited (429)
+let rateLimitCooldownUntil = 0;
+
+// Resilient fetch with conservative retry & rate-limit circuit breaker
 async function fetchWithRetry(
   url: string,
   options: RequestInit = {},
-  retries: number = 2,
-  baseDelayMs: number = 1200
+  retries: number = 1,
+  baseDelayMs: number = 1500
 ): Promise<Response> {
+  if (Date.now() < rateLimitCooldownUntil) {
+    throw new RateLimitError('Too many requests. Cooling down briefly before retrying...', 15);
+  }
+
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      return await fetch(url, options);
+      const res = await fetch(url, options);
+      if (res.status === 429) {
+        rateLimitCooldownUntil = Date.now() + 15000;
+      }
+      return res;
     } catch (err: any) {
       if (isNetworkFailure(err) && attempt < retries) {
         await new Promise((resolve) => setTimeout(resolve, baseDelayMs * (attempt + 1)));
         continue;
       }
       if (isNetworkFailure(err)) {
+        // Brief 5s cooldown so concurrent components don't keep flooding a blocked/sleeping edge
+        rateLimitCooldownUntil = Math.max(rateLimitCooldownUntil, Date.now() + 5000);
         throw new NetworkError('Unable to connect to cloud server (server waking up or offline).');
       }
       throw err;
@@ -319,11 +332,13 @@ export const api = {
     const token = tokenStorage.getAccessToken();
     if (!token) return null;
 
-    const res = await authFetch(`${API_BASE}/auth/me`);
-    if (!res.ok) {
-      return null;
-    }
-    return res.json();
+    return dedupeRequest('auth_me', async () => {
+      const res = await authFetch(`${API_BASE}/auth/me`);
+      if (!res.ok) {
+        return null;
+      }
+      return res.json();
+    });
   },
 
   async changePassword(input: ChangePasswordInput): Promise<{ message: string }> {
@@ -767,22 +782,24 @@ export const api = {
   // EMI & Loan Tracker endpoints
   // -------------------------------------------------------------
   async getEmis(): Promise<EmiLoan[]> {
-    try {
-      const res = await authFetch(`${API_BASE}/emis`);
-      if (res.status === 404) {
-        // Backend hasn't deployed the Emis endpoint yet to cloud
-        console.warn('Backend /api/emis returned 404. Endpoint pending deployment on server.');
-        return [];
+    return dedupeRequest('emis_list', async () => {
+      try {
+        const res = await authFetch(`${API_BASE}/emis`);
+        if (res.status === 404) {
+          // Backend hasn't deployed the Emis endpoint yet to cloud
+          console.warn('Backend /api/emis returned 404. Endpoint pending deployment on server.');
+          return [];
+        }
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || 'Failed to fetch EMIs');
+        }
+        return await res.json();
+      } catch (err: any) {
+        if (err?.message?.includes('404')) return [];
+        throw err;
       }
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to fetch EMIs');
-      }
-      return await res.json();
-    } catch (err: any) {
-      if (err?.message?.includes('404')) return [];
-      throw err;
-    }
+    });
   },
 
   async getEmi(id: number): Promise<EmiLoan> {
@@ -848,9 +865,14 @@ export const api = {
     }
   },
 
-  // Silently ping the backend health endpoint to wake up Render & Neon DB early
+  // Silently ping the backend health endpoint (throttled to avoid request bursts)
   warmup(): void {
     try {
+      if (Date.now() < rateLimitCooldownUntil) return;
+      const now = Date.now();
+      const lastWarmup = Number(sessionStorage.getItem('vessel_last_warmup') || '0');
+      if (now - lastWarmup < 30000) return;
+      sessionStorage.setItem('vessel_last_warmup', String(now));
       fetch(`${API_BASE}/health`).catch(() => {});
     } catch {
       // ignore
@@ -860,15 +882,10 @@ export const api = {
   // Start periodic keep-alive heartbeat (every 5-8 minutes) to prevent Render from going to sleep while user is active
   startKeepAlive(intervalMinutes: number = 7): () => void {
     const ping = () => {
+      if (Date.now() < rateLimitCooldownUntil) return;
       fetch(`${API_BASE}/health`).catch(() => {});
     };
-    ping();
     const timer = setInterval(ping, intervalMinutes * 60 * 1000);
     return () => clearInterval(timer);
   },
 };
-
-// Trigger immediate background ping as soon as JS bundle is loaded in browser
-try {
-  api.warmup();
-} catch {}

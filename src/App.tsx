@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type {
   Transaction,
   MonthlySummary,
@@ -131,9 +131,8 @@ export function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Warm up the backend & Neon DB as soon as App loads + start periodic keep-alive
+  // Start periodic keep-alive heartbeat only (initial API calls already wake backend cleanly)
   useEffect(() => {
-    api.warmup();
     const stopKeepAlive = api.startKeepAlive(7);
     return () => stopKeepAlive();
   }, []);
@@ -158,21 +157,39 @@ export function App() {
     localStorage.setItem('kharcha_theme_v2', theme);
   }, [theme]);
 
-  // Auth sync on initial mount
+  const syncUserState = useCallback((nextUser: User | null) => {
+    setUser((prev) => {
+      if (!prev && !nextUser) return prev;
+      if (
+        prev &&
+        nextUser &&
+        prev.id === nextUser.id &&
+        prev.fullName === nextUser.fullName &&
+        prev.mobileNumber === nextUser.mobileNumber
+      ) {
+        return prev;
+      }
+      return nextUser;
+    });
+  }, []);
+
+  // Auth sync on initial mount (guarded against StrictMode duplicate calls)
+  const didSyncAuthRef = useRef(false);
   useEffect(() => {
-    if (api.isAuthenticated()) {
+    if (!didSyncAuthRef.current && api.isAuthenticated()) {
+      didSyncAuthRef.current = true;
       api.getCurrentUser().then((currentUser) => {
-        if (currentUser) setUser(currentUser);
+        if (currentUser) syncUserState(currentUser);
       });
     }
 
     const handleAuthChange = (e: any) => {
-      setUser(e.detail);
+      syncUserState(e.detail ?? null);
     };
 
     window.addEventListener('kharcha_auth_change', handleAuthChange);
     return () => window.removeEventListener('kharcha_auth_change', handleAuthChange);
-  }, []);
+  }, [syncUserState]);
 
   // Auto-notify user of new system update with SweetAlert ONLY ONCE
   useEffect(() => {
@@ -313,9 +330,13 @@ export function App() {
     return list;
   }, [rawTransactions, search, category, type, payment, sortBy]);
 
+  const userId = user?.id ?? null;
+  const rawTxCountRef = useRef<number>(0);
+  rawTxCountRef.current = rawTransactions.length;
+
   // Load monthly summary and transactions from .NET backend
   const refreshData = useCallback(async (isSilent = false) => {
-    if (!api.isAuthenticated() || !user) {
+    if (!api.isAuthenticated() || !userId) {
       setRawTransactions([]);
       setSummary(null);
       return;
@@ -348,9 +369,9 @@ export function App() {
         if (isRolloverTransferOutTransaction(t)) {
           // Asynchronously purge legacy fake expense rollover transaction from backend database!
           api.deleteTransaction(t.id).catch(() => {});
-          if (user) {
+          if (userId) {
             try {
-              localStorage.setItem(`kharcha_rollover_done_${user.id}_${monthYearKey}`, 'true');
+              localStorage.setItem(`kharcha_rollover_done_${userId}_${monthYearKey}`, 'true');
             } catch {}
           }
           return false;
@@ -368,7 +389,7 @@ export function App() {
 
       // Save to localStorage cache so next app opening is instantaneous (0ms)
       try {
-        const cacheKey = `kharcha_cache_${user.id}_${monthYearKey}`;
+        const cacheKey = `kharcha_cache_${userId}_${monthYearKey}`;
         localStorage.setItem(
           cacheKey,
           JSON.stringify({
@@ -390,7 +411,7 @@ export function App() {
         setIsOfflineOrWaking(true);
         // Do NOT show an aggressive red "Failed to fetch" toast!
         // Only show an info toast if the user has zero data cached
-        if (rawTransactions.length === 0 && !isSilent) {
+        if (rawTxCountRef.current === 0 && !isSilent) {
           addToast('Connecting to cloud server... Cloud server is waking up', 'info');
         }
       } else {
@@ -401,13 +422,13 @@ export function App() {
       setIsServerWakingUp(false);
       setIsMonthlyLoading(false);
     }
-  }, [monthYearKey, user, rawTransactions.length]);
+  }, [monthYearKey, userId, addToast]);
 
   useEffect(() => {
-    if (user && api.isAuthenticated()) {
+    if (userId && api.isAuthenticated()) {
       refreshData();
     }
-  }, [refreshData, user]);
+  }, [refreshData, userId]);
 
   // Auto-revalidate when browser connection is restored
   useEffect(() => {
@@ -422,7 +443,7 @@ export function App() {
 
   // Load dynamic categories
   const refreshCategories = useCallback(async () => {
-    if (!api.isAuthenticated() || !user) {
+    if (!api.isAuthenticated() || !userId) {
       setCategories([]);
       return;
     }
@@ -434,13 +455,13 @@ export function App() {
     } catch (err: any) {
       console.error('Error fetching categories from API:', err);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
-    if (user && api.isAuthenticated()) {
+    if (userId && api.isAuthenticated()) {
       refreshCategories();
     }
-  }, [refreshCategories, user]);
+  }, [refreshCategories, userId]);
 
   const handleOpenCategoryModal = (initialType: 'expense' | 'income' = 'expense') => {
     setCategoryModalType(initialType);
