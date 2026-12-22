@@ -102,13 +102,10 @@ export const computeMonthlySummary = (
 ): MonthlySummary => {
   const isExplicit = isMonthBudgetExplicit(monthYear, budget);
 
-  // Filter out any ghost budget transaction if user never explicitly clicked "Set Budget"
-  // and filter out any rollover transfer-out transactions so they NEVER count as personal expenses!
+  // Filter out any ghost budget transaction if user never explicitly clicked "Set Budget".
+  // Keep Cash Checkout and Rollover transfer-out transactions so they subtract from remaining balance.
   const cleanTxs = txs.filter((t) => {
     if (!isExplicit && isAutoBudgetTransaction(t)) {
-      return false;
-    }
-    if (isRolloverTransferOutTransaction(t)) {
       return false;
     }
     return true;

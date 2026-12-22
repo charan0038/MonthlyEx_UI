@@ -17,7 +17,6 @@ import {
   isMonthBudgetExplicit,
   markMonthBudgetExplicit,
   isAutoBudgetTransaction,
-  isRolloverTransferOutTransaction,
   computeMonthlySummary,
 } from './utils/budgetHelper';
 
@@ -223,11 +222,8 @@ export function App() {
   const isMonthEnd = isCurrentMonth && currentActualDay >= daysInViewMonth - 3;
   const isEndOfMonth = isPastMonth || isMonthEnd;
 
-  // Track if surplus balance has already been rolled over to next month
-  const isRolloverTransferred = useMemo(() => {
-    if (!user) return false;
-    return localStorage.getItem(`kharcha_rollover_done_${user.id}_${monthYearKey}`) === 'true';
-  }, [user?.id, monthYearKey]);
+  // Settlement status is driven by remaining netBalance (rollover/checkout subtracts it to 0)
+  const isRolloverTransferred = false;
 
   // Hydrate from localStorage cache immediately on month or user change (Instant 0ms display)
   useEffect(() => {
@@ -358,22 +354,12 @@ export function App() {
 
       const isExplicit = isMonthBudgetExplicit(monthYearKey, bgt);
 
-      // Filter out auto-created ghost budget transactions if user never explicitly clicked "Set Budget"
-      // and purge legacy rollover transfer-out fake expense transactions so user expenses are purely real spending!
+      // Filter out auto-created ghost budget transactions if user never explicitly clicked "Set Budget".
+      // Keep Cash Checkout and Rollover transfer-out transactions so they subtract from remaining balance.
       const cleanTxs = txs.filter((t) => {
         if (!isExplicit && isAutoBudgetTransaction(t)) {
           // Asynchronously purge ghost transaction from backend database
           api.deleteTransaction(t.id).catch(() => {});
-          return false;
-        }
-        if (isRolloverTransferOutTransaction(t)) {
-          // Asynchronously purge legacy fake expense rollover transaction from backend database!
-          api.deleteTransaction(t.id).catch(() => {});
-          if (userId) {
-            try {
-              localStorage.setItem(`kharcha_rollover_done_${userId}_${monthYearKey}`, 'true');
-            } catch {}
-          }
           return false;
         }
         return true;
@@ -735,11 +721,6 @@ export function App() {
         try {
           setConfirmModal((prev) => ({ ...prev, isLoading: true }));
           await api.rolloverBalance(monthYearKey, remaining);
-          if (user) {
-            try {
-              localStorage.setItem(`kharcha_rollover_done_${user.id}_${monthYearKey}`, 'true');
-            } catch {}
-          }
           addToast(
             `Transferred ${formatINR(remaining)} to ${nextMonthName} as opening income!`,
             'success'

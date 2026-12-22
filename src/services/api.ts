@@ -24,7 +24,6 @@ import type {
 import {
   computeMonthlySummary,
   isAutoBudgetTransaction,
-  isRolloverTransferOutTransaction,
 } from '../utils/budgetHelper';
 import {
   computeWeeklySummary,
@@ -482,18 +481,8 @@ export const api = {
     try {
       const yearTxs = await this.getTransactions({ monthYear: String(year) });
 
-      // Filter out rollover transfer-out and cash checkout so they never count as personal expenses
-      const cleanTxs = yearTxs.filter((t) => {
-        if (isRolloverTransferOutTransaction(t)) return false;
-        if (
-          t.type?.toLowerCase() === 'expense' &&
-          t.note &&
-          (t.note.toLowerCase().includes('cash checkout') || t.note.toLowerCase().includes('checkout'))
-        ) {
-          return false;
-        }
-        return true;
-      });
+      // Keep rollover transfer-out and cash checkout transactions so monthly breakdown matches the Monthly view
+      const cleanTxs = yearTxs;
 
       // Synchronize monthly breakdown with actual user transactions to ensure exact match with monthly view
       if (data.monthlyBreakdown) {
